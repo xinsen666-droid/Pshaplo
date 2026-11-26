@@ -1,0 +1,4 @@
+# Tested with Python 3.11.13, PyTorch 2.3.0 (CUDA 11.8), and NumPy 1.26.4
+torch>=2.0.0
+numpy>=1.24.0,<2.0.0
+matplotlib>=3.7.0
