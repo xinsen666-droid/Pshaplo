@@ -154,3 +154,6 @@ python -m common.ablation outputs_ablation/ablation --out ablation_mec.png
 
 ## Citation
 Sen Peng, Junwei Luo, and Fei Guo. *Consensus-aware deep reinforcement learning for haplotype assembly with Pshaplo.*
+
+## License
+Released under the [MIT License](LICENSE). You may use, modify, and redistribute this code, including for commercial purposes, provided the copyright notice and permission notice are retained.
