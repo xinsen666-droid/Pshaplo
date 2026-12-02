@@ -1,21 +1,21 @@
 # Pshaplo: Consensus-aware deep reinforcement learning for haplotype assembly
 
 ## About
-Pshaplo is an unsupervised sequential deep reinforcement-learning framework for diploid, polyploid, and viral quasispecies haplotype assembly directly from read–SNP matrices (`SNV_matrix.txt`), without requiring labeled training haplotypes or simulated pretraining.
+Pshaplo is an unsupervised sequential deep reinforcement-learning framework for diploid, polyploid, and viral quasispecies haplotype assembly directly from read–SNP matrices (`*_SNV_matrix.txt`), without requiring labeled training haplotypes or simulated pretraining.
 
-Pshaplo constructs a weighted read-overlap graph with standardized structural and allelic-dosage features, fuses trainable per-read embeddings through a lightweight linear encoder with ploidy-matched candidate decoding (joint scoring for complementary diploids; permutation-equivariant shared scoring for arbitrary $K \ge 2$), optimizes clipped Proximal Policy Optimization (PPO) under consensus-delta, local correlation, and dosage-posterior predictive log-likelihood rewards (automatically setting the direct likelihood reward weight to 0 when $K > 10$), and applies strictly non-degrading Iterated Local Search (ILS) refinement.
+Pshaplo constructs a weighted read-overlap graph with standardized structural features (plus allelic-dosage features for $K \ge 3$), fuses trainable per-read embeddings through a lightweight linear encoder with ploidy-matched candidate decoding (joint scoring for complementary diploids; permutation-equivariant shared scoring for arbitrary $K \ge 2$), optimizes clipped Proximal Policy Optimization (PPO) under consensus-increment, ambiguity-gated graph consistency, and dosage-guided predictive log-likelihood rewards (automatically setting the direct likelihood reward weight to `0.0` when $K > 10$ outside explicit reward-ablation runs), and applies strictly non-degrading Iterated Local Search (ILS) refinement.
 
 ## Dependencies
 - Python >= 3.10 (all manuscript experiments used **Python 3.11.13**)
 - PyTorch >= 2.0 (all manuscript experiments used **PyTorch 2.3.0** with **CUDA 11.8**)
 - NumPy >= 1.24, < 2.0 (tested with **NumPy 1.26.4**)
-- Matplotlib >= 3.7 (used when running `--ablation` curve plotting and `common/ablation.py`)
+- Matplotlib >= 3.7 (used when running `--ablation` curve plotting and `python -m common.ablation`)
 
-> Note: Pshaplo takes preprocessed `SNV_matrix.txt` files directly as input. If generating read–SNP matrices from raw sequencing reads, standard alignment and variant preprocessing tools (e.g., BWA-MEM and SAMtools) follow XHap.
+> Note: Pshaplo takes preprocessed `*_SNV_matrix.txt` files directly as input. If generating read–SNP matrices from raw sequencing reads, standard alignment and variant preprocessing tools (e.g., BWA-MEM and SAMtools) follow XHap (and GAEseq/CAECseq utilities for viral quasispecies benchmarks).
 
 ## Installation
 ```bash
-git clone <REPOSITORY_URL>
+git clone https://github.com/xinsen666-droid/Pshaplo.git
 cd Pshaplo
 
 conda create -n pshaplo python=3.11 -y
@@ -38,29 +38,37 @@ Pshaplo/
 ├── run_real_potato.py          # Real autotetraploid potato assembly (soltub20k_region1..10)
 ├── run_sparsehaplo_rl.py       # Chromosome-scale sparse assembly via overlapping windows & multi-GPU
 ├── requirements.txt
+├── LICENSE
 └── README.md
 ```
 
 By default, the regional scripts (`run_diploid_rl.py`, `run_polyploid_rl.py`, and `run_real_potato.py`) look for datasets in a sibling `../data` or `../generate_data` directory adjacent to the `Pshaplo/` folder (or `./data` / `./generate_data` if placed inside the repository). You can also specify any custom path via `--data-root` or `--data-dir`.
 
-- **Simulated datasets** (`run_diploid_rl.py`, `run_polyploid_rl.py`): `<data_root>/<haplotype_prefix><i>/<haplotype_prefix><i>_SNV_matrix.txt` (`i = 1 .. num_iter`).
+- **Simulated datasets** (`run_diploid_rl.py`, `run_polyploid_rl.py`): `<data_root>/<haplotype_prefix><i>/<haplotype_prefix><i>_SNV_matrix.txt` (`i = 1 .. num_iter`), with optional sibling `combined.fa` and `<haplotype_prefix><i>_SNV_pos.txt` for automatic SWER/VER evaluation.
 - **Real tetraploid potato** (`run_real_potato.py`): `<data_dir>/soltub20k_region<i>/soltub20k_region<i>_SNV_matrix.txt` (`i = 1 .. 10`).
 - **Sparse chromosome-scale data** (`run_sparsehaplo_rl.py`): pass `--snv-matrix` and optional `--gt-file` directly.
 
 ## Input and Output
 ### Input
-- **`*_SNV_matrix.txt`**: Read–SNP fragment matrix supported in both sparse 1-indexed format (as in XHap / DeepHapNet) and whitespace-separated dense `N × S` integer format (`0` = uncovered, `1` = A, `2` = C, `3` = G, `4` = T).
-- **Ground-truth haplotypes (optional)**: Discovered automatically for simulated datasets or passed via `--gt-file` in `run_sparsehaplo_rl.py` to compute SWER (diploid) or VER (polyploid).
+- **`*_SNV_matrix.txt`**: Read–SNP fragment matrix supported in both sparse `<snp_idx>,<allele>` text format (first line = total SNP count `S`, followed by one read per line; natively **0-indexed** `[0, S-1]` with automatic conversion of 1-indexed `[1, S]` inputs) and whitespace-separated dense `N × S` integer format (`0` = uncovered, `1` = A, `2` = C, `3` = G, `4` = T).
+- **Ground-truth haplotypes (optional)**:
+  - For regional simulated datasets (`run_diploid_rl.py`, `run_polyploid_rl.py`), `combined.fa` and `<prefix>_SNV_pos.txt` (1-indexed SNP positions) are discovered automatically in the same folder as `*_SNV_matrix.txt` to compute exact SWER ($K = 2$) or VER ($K \ge 3$).
+  - For `run_sparsehaplo_rl.py`, pass `--gt-file` as either a plain whitespace-separated integer haplotype matrix (`K × S`) or a FASTA file (SNP-restricted of length `S`, or full-length reference paired with a sibling `<prefix>_SNV_pos.txt`).
 
 ### Output
 - **Regional scripts (`run_diploid_rl.py`, `run_polyploid_rl.py`, `run_real_potato.py`)**:
-  - `<output_dir>/<dataset>/run_XX/best_haplotypes.txt`: Reconstructed `K × S` haplotype matrix.
-  - `<output_dir>/<dataset>/run_XX/best_read_to_hap.txt`: Read-to-haplotype cluster assignments.
-  - `<output_dir>/<dataset>/run_XX/metrics.json`: Run summary metrics.
-  - `<output_dir>/<prefix>_results.txt`: Aggregated MEC and SWER/VER summary across runs and datasets.
+  - `<output_dir>/<dataset>/run_XX/<name>_pretrain_hap<k>.txt` (`k = 0 .. K-1`): Reconstructed haplotype vector for haplotype `k` (`<name>` is `<dataset>_SNV_matrix` for `run_diploid_rl.py` / `run_polyploid_rl.py`, and `<region>` for `run_real_potato.py`).
+  - `<output_dir>/<dataset>/run_XX/<name>_pretrain_labels.txt`: Read-to-haplotype cluster assignments.
+  - `<output_dir>/<dataset>/run_XX/<name>_pretrain_meta.json`: Per-run summary metadata (`mec`, `phase`, `is_global_best`, and `swer` when ground truth is available).
+  - `<output_dir>/<haplotype_prefix>_results.txt` (`run_diploid_rl.py`, `run_polyploid_rl.py`) or `<output_dir>/soltub20k_real_results.txt` (`run_real_potato.py`): Aggregated MEC and SWER/VER summary across runs and datasets.
+  - `<output_dir>/ablation/<variant>/seed<seed>/<dataset>_runXX/mec_curve.{csv,png}`: Per-epoch MEC trajectory CSV and plot (written only when `--ablation` is set).
 - **Chromosome-scale script (`run_sparsehaplo_rl.py`)**:
-  - `<output_dir>/<stem>_haplo_rl_hap_matrix.npz` & `.txt`: Stitched whole-chromosome haplotype matrix (`hap`), total `MEC`, `nblocks`, and optional `SWER`.
-  - `<output_dir>/<stem>_resource_usage.json`: Wall-clock runtime and peak CPU/GPU memory statistics.
+  - `<output_dir>/<stem>_haplo_rl_hap_matrix.npz`: Stitched whole-chromosome haplotype matrix (stored under key `hap`).
+  - `<output_dir>/<stem>_haplo_rl_hap_matrix.txt`: Compact summary (`MEC`, `nblocks`, and optional `SWER`).
+  - `<output_dir>/<stem>_results.txt`: Detailed per-chunk MEC log, final whole-chromosome metrics, and resource-usage summary.
+  - `<output_dir>/<stem>_resource_usage.json`: End-to-end wall-clock runtime and peak CPU (RSS/PSS) / GPU VRAM statistics.
+  - `<output_dir>/chunk_<pos>/`: Per-window saved haplotypes, read labels, and metadata.
+  - Optional `--res-file`: Appends a tab-separated summary row (`output_dir`, `MEC`, `SWER`, `nblocks`) for multi-run aggregation.
 
 ## Usage
 ### 1. Diploid Regional Assembly — Joint-Input Mode (`run_diploid_rl.py`)
@@ -76,7 +84,7 @@ python run_diploid_rl.py \
 ```
 
 ### 2. Polyploid & Viral Regional Assembly — Shared-Scoring Mode (`run_polyploid_rl.py`)
-Supports all $K \ge 2$ (diploid short-read potato, polyploid potato/human, and viral quasispecies). Default training uses `--epochs 600` (`--epochs 1000` for 5-strain HIV); for $K > 10$, the direct likelihood reward is automatically disabled (`likelihood_reward_coef = 0.0`).
+Supports all $K \ge 2$ (diploid short-read potato, polyploid potato/human, and viral quasispecies). Default training uses `--epochs 600` (`--epochs 1000` for 5-strain HIV); for $K > 10$, the direct likelihood reward is automatically disabled (`likelihood_reward_coef = 0.0`, except in explicit reward-ablation runs).
 ```bash
 python run_polyploid_rl.py \
     --haplotype-prefix 4_potato30_iter \
@@ -101,7 +109,7 @@ python run_real_potato.py \
 ```
 
 ### 4. Chromosome-Scale Sparse Assembly (`run_sparsehaplo_rl.py`)
-Partitions large sparse matrices into 100-SNP windows with 10% overlap, phases windows in parallel across `--num-gpus`, and stitches adjacent blocks by minimum Hamming distance:
+Partitions large sparse matrices into 100-SNP windows with 10% overlap (`CHUNK_SIZE = 100`, `OVERLAP_FRAC = 0.1`), phases windows in parallel across `--num-gpus` (falling back to CPU if no GPU is visible), and stitches adjacent blocks by minimum Hamming distance:
 ```bash
 python run_sparsehaplo_rl.py \
     --snv-matrix ../data/HG002/HG002_chr22_SNV_matrix.txt \
@@ -132,7 +140,8 @@ python run_polyploid_rl.py \
     --device cuda:0 \
     --output-dir outputs_ablation
 
-# Aggregate multi-seed ablation CSVs into comparison plots and summary tables:
+# Aggregate multi-seed ablation CSVs into comparison plots and summary tables
+# (writes ablation_mec.png, ablation_mec_summary.csv, and ablation_mec_summary.txt):
 python -m common.ablation outputs_ablation/ablation --out ablation_mec.png
 ```
 
@@ -140,20 +149,26 @@ python -m common.ablation outputs_ablation/ablation --out ablation_mec.png
 | Option | Scripts | Description |
 |--------|---------|-------------|
 | `--haplotype-prefix` | `run_diploid_rl.py`, `run_polyploid_rl.py` | Dataset directory prefix (`<prefix>1 .. <prefix>N`) |
-| `--num-hap` / `--ploidy` | `run_polyploid_rl.py`, `run_sparsehaplo_rl.py` / `run_real_potato.py` | Number of haplotypes / ploidy $K$ |
+| `--num-hap` / `--ploidy` | `run_polyploid_rl.py`, `run_sparsehaplo_rl.py` / `run_real_potato.py` | Number of haplotypes / ploidy $K$ (default: `4`) |
 | `--num-iter` | `run_diploid_rl.py`, `run_polyploid_rl.py` | Number of dataset instances per condition (default: `5`) |
-| `--algo-runs` | Regional scripts | Independent runs per instance; lowest MEC retained (default: `5`) |
+| `--regions` | `run_real_potato.py` | Subset of region names to run (default: all 10 `soltub20k_region1..10`) |
+| `--algo-runs` | Regional scripts | Independent runs per instance; lowest MEC retained (default: `5`; pass `1` for single-seed ablations) |
 | `--epochs` | All | Maximum training epochs per instance or window (default: `600`) |
 | `--node-order-mode` | All | Read ordering (`degree`, `confidence`, `hybrid`, `random`; default: `degree`) |
-| `--data-root` / `--data-dir` | Regional scripts | Dataset root directory (defaults to sibling `../data` or `../generate_data`) |
-| `--snv-matrix`, `--gt-file` | `run_sparsehaplo_rl.py` | Input sparse SNV matrix path and optional ground-truth haplotype file |
-| `--num-gpus` | `run_sparsehaplo_rl.py` | Number of parallel GPUs for window phasing (default: all visible GPUs) |
-| `--use-flat-mode` | `run_sparsehaplo_rl.py` | Use diploid joint-input (`K=2`) decoder instead of shared scorer |
-| `--set_seed`, `--seed` | All | Enable deterministic seeding (default: OFF) |
-| `--ablation` | Regional scripts | Run a single ablation variant with ILS off and save `mec_curve.csv` |
+| `--device` | Regional scripts | Compute device, e.g., `cuda:0` or `cpu` (default: `cuda:0`) |
+| `--output-dir` | All | Output directory (defaults: `outputs_diploid_rl`, `outputs_polyploid_rl`, `outputs_real_potato`, `outputs_sparse_haplo_rl`) |
+| `--data-root` / `--data-dir` | Regional scripts | Dataset root directory (defaults to sibling `../data` or `../generate_data`, or `./data` / `./generate_data`) |
+| `--snv-matrix`, `--gt-file` | `run_sparsehaplo_rl.py` | Input SNV matrix path and optional ground-truth haplotype file |
+| `--num-gpus` | `run_sparsehaplo_rl.py` | Number of parallel GPUs for window phasing (default: all visible GPUs, or CPU if none) |
+| `--min-read-covered-snps`, `--min-overlap` | `run_sparsehaplo_rl.py` | Minimum SNPs per read and minimum shared SNPs per overlap edge (default: `1`) |
+| `--use-flat-mode` | `run_sparsehaplo_rl.py` | Optional boolean flag (default: `False`); use diploid joint-input (`K=2`) decoder instead of shared scorer |
+| `--res-file` | `run_sparsehaplo_rl.py` | Append tab-separated run summary (`output_dir`, `MEC`, `SWER`, `nblocks`) to a shared file |
+| `--set_seed`, `--seed` | All | Enable deterministic seeding and disable TF32 (default: OFF) |
+| `--ablation` | Regional scripts | Run a single ablation variant with ILS off and save `mec_curve.{csv,png}` |
+| `--no-likelihood-reward` | `run_real_potato.py` | Zero the likelihood reward weight only while keeping ILS ON (cannot be combined with `--ablation`) |
 
 ## Citation
-Sen Peng, Junwei Luo. *Consensus-aware deep reinforcement learning for haplotype assembly with Pshaplo.*
+Sen Peng and Junwei Luo. *Consensus-aware deep reinforcement learning for haplotype assembly with Pshaplo.*
 
 ## License
 Released under the [MIT License](LICENSE). You may use, modify, and redistribute this code, including for commercial purposes, provided the copyright notice and permission notice are retained.
