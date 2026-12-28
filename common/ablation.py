@@ -455,7 +455,7 @@ def final_mec_table(parent_dirs, target_mec: float = 0.0) -> list[dict]:
 
 def _main() -> None:
     import argparse
-    p = argparse.ArgumentParser(description="Aggregate pshap ablation MEC curves into a comparison figure.")
+    p = argparse.ArgumentParser(description="Aggregate Pshaplo ablation MEC curves into a comparison figure.")
     p.add_argument("parent_dirs", nargs="+", help="one or more dirs containing */mec_curve.csv (recursive); pass the full dir + a group dir to reuse one full run across figures")
     p.add_argument("--out", default=None, help="output figure path (default <first-dir>/ablation_mec.png)")
     p.add_argument("--value", default="mec_epoch", choices=["mec_epoch", "mec_best"])

@@ -424,7 +424,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--res-file", type=str, default=None,
                    help="If set, APPEND this run's final whole-chromosome MEC/SWER "
                         "to this shared file (one line per run). Lets multiple runs "
-                        "(e.g. run_pshap.sh) collect all results in one place.")
+                        "(e.g. multi-run shell scripts) collect all results in one place.")
     p.add_argument("--use-flat-mode", type=str2bool, nargs="?", const=True, default=False,
                    help="Use flat-mode architecture (1-dim context, ctx_proj + decoder) "
                         "instead of equivariant mode (K-dim context, hap_scorer). "
@@ -849,7 +849,7 @@ def main() -> None:
     print(f"[Save] detailed results saved to {results_txt_path}")
 
     # Optional: APPEND this run's final whole-chromosome MEC/SWER to a shared
-    # file so multiple runs (e.g. run_pshap.sh, 5 runs) collect in one place,
+    # file so multiple runs (e.g. multi-run shell scripts, 5 runs) collect in one place,
     # making it trivial to spot the best (lowest-MEC) assembly across runs.
     if args.res_file:
         res_path = Path(args.res_file).expanduser().resolve()

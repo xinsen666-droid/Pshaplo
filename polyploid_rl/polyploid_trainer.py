@@ -166,7 +166,7 @@ class PolyploidRLTrainer(BaseRLTrainer):
 
         All ploidies anneal linearly from ``temperature_start`` to
         ``temperature_end`` (2.2 -> 0.5 by default, as stated in the
-        manuscript §3.1). K=2 additionally gets the adaptive entropy boost,
+        manuscript (Materials and methods)). K=2 additionally gets the adaptive entropy boost,
         which can raise the current epoch's temperature above the annealed
         value; K>=3 uses the annealed value as is.
         """

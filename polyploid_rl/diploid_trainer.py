@@ -47,7 +47,7 @@ class DiploidTrainConfig:
     ils_max_iters: int = 3
     enable_ils: bool = True
 
-    # Same range as config.py::DEFAULT_CONFIG and the manuscript's §3.1
+    # Same range as config.py::DEFAULT_CONFIG and the manuscript (Materials and methods)
     # ("basic policy temperature anneals linearly from 2.2 to 0.5"). Every
     # entry point passes these explicitly, so the defaults only apply to a bare
     # ``DiploidTrainConfig()``; they match the paper so that reading this class

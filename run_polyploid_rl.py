@@ -77,10 +77,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--num-hap", type=int, default=POLY_DEFAULT.num_hap,
                    help="Ploidy (number of haplotypes, K≥2)")
     p.add_argument("--num-iter", type=int, default=POLY_DEFAULT.data.haplotype_count,
-                   help="Number of haplotype files (== num_expt in main_semi.py)")
+                   help="Number of independent dataset instances")
     p.add_argument("--algo-runs", type=int, default=5,
                    help="Training runs PER dataset; best (lowest) MEC + its SWER is reported. "
-                        "Default: 5 for normal runs, 1 for ablation runs")
+                        "Default: 5 (pass --algo-runs 1 for single-seed ablations)")
     p.add_argument("--epochs", type=int, default=POLY_DEFAULT.epochs,
                    help="Number of training epochs")
     p.add_argument("--set_seed", type=str2bool, nargs="?", const=True, default=None,

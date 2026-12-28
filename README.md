@@ -167,6 +167,19 @@ python -m common.ablation outputs_ablation/ablation --out ablation_mec.png
 | `--ablation` | Regional scripts | Run a single ablation variant with ILS off and save `mec_curve.{csv,png}` |
 | `--no-likelihood-reward` | `run_real_potato.py` | Zero the likelihood reward weight only while keeping ILS ON (cannot be combined with `--ablation`) |
 
+## Default Hyperparameters
+All manuscript benchmarks use the following repository defaults (`polyploid_rl/config.py`, `common/rl_base.py`):
+- **Adaptive discount factor ($\gamma$)**: scaled by read count $N$ as $\gamma = 0.99$ ($N \le 500$), $0.995$ ($500 < N \le 2000$), $0.998$ ($2000 < N \le 5000$), and $0.999$ ($N > 5000$).
+- **Network & optimization**: `embed_dim = 32`, `hidden_dim = 256`, Xavier-uniform weight initialization (with zero linear biases), independent Adam optimizers (`lr = 4e-4`, `max_grad_norm = 1.0`, `value_coef = 0.5`), `ppo_epochs = 4`, `clip_ratio = 0.2`, `gae_lambda = 0.95`, linear policy temperature annealing $\tau: 2.2 \to 0.5$ (with a `1.5×` diploid boost whenever recent 20-epoch mean policy entropy falls below $15\% \log K$), and linear entropy weight annealing $\beta_{\mathrm{H}}: 0.06 \to 0.001$.
+- **Rewards & ILS refinement**: diploid sign-aware graph consistency $\lambda_{\mathrm{G}} = 1.0$; polyploid reward weights $(\lambda_{\mathrm{G}}, \lambda_{\mathrm{C}}, \lambda_{\mathrm{L}}) = (1.0, 1.5, 0.2)$ with ambiguity temperature $T_a = 1.0$, Dirichlet smoothing strength $\alpha = 1$, and automatic $\lambda_{\mathrm{L}} = 0$ for $K > 10$ (outside explicit reward-ablation runs); strictly non-degrading 3-round Iterated Local Search (`local_passes = 2`, `cooldown = 3`, `kick_ratio = 0.08`).
+
+## Public Benchmark Datasets
+All datasets evaluated in the manuscript derive from public sources and standard simulation pipelines:
+- **Real autotetraploid potato (*Solanum tuberosum* RH89-039-16)**: Illumina HiSeq 2000 paired-end reads from NCBI SRA accession `SRR6173308` (ten 20 kb regions on chromosome 5).
+- **Real human GIAB HG002 chromosome 22**: PacBio HiFi sequencing data (4 SMRT Cells, GIAB Ashkenazim Trio) aligned to GRCh38 (`GCA_000001405.15`) and restricted to GIAB v4.2.1 high-confidence intervals (`53,244 × 26,252` read–SNP matrix).
+- **Viral quasispecies benchmarks**: 5-strain HIV, 10-strain HCV, and 15-strain ZIKV SAVAGE benchmark suites (10 instances each), preprocessed with BWA-MEM and GAEseq/CAECseq utilities following NeurHap.
+- **Simulated potato short reads & human long reads**: diploid through hexaploid potato (`ART` MiSeq, $2 \times 250$ bp) and diploid through tetraploid human (`PBSIM2`, ~9 kb PacBio) generated with `Haplogenerator` following the XHap and DeepHapNet benchmarking pipelines.
+
 ## Citation
 Sen Peng and Junwei Luo. *Consensus-aware deep reinforcement learning for haplotype assembly with Pshaplo.*
 

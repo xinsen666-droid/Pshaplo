@@ -68,7 +68,7 @@ def parse_args() -> argparse.Namespace:
                    help="Number of haplotype files")
     p.add_argument("--algo-runs", type=int, default=5,
                    help="Training runs PER dataset; best (lowest) MEC + its SWER is reported. "
-                        "Default: 5 for normal runs, 1 for ablation runs")
+                        "Default: 5 (pass --algo-runs 1 for single-seed ablations)")
     p.add_argument("--set_seed", type=str2bool, nargs="?", const=True, default=None,
                    help="Reproducibility switch. Use `--set_seed` or `--set_seed True` "
                         "to fix the seed (also disables TF32, enables deterministic "

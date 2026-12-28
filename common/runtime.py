@@ -1,4 +1,4 @@
-"""Runtime constants shared across the pshap package.
+"""Runtime constants shared across the Pshaplo package.
 
 Kept in a leaf-module to avoid circular imports when both `common.utils`
 and downstream ploidy-specific config modules need these flags.
