@@ -1,0 +1,24 @@
+{
+  "title": "Pshaplo: consensus-aware reinforcement learning for haplotype assembly",
+  "description": "Pshaplo is an unsupervised consensus-aware deep reinforcement learning framework for reference-based diploid, polyploid, and viral haplotype assembly from read-SNP matrices, pairing lightweight linear feature fusion and ploidy-matched decoding with clipped PPO optimization and non-degrading iterated local search (ILS).",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Peng, Sen",
+      "affiliation": "School of Software, Henan Polytechnic University",
+      "orcid": "0009-0007-5342-333X"
+    },
+    {
+      "name": "Luo, Junwei",
+      "affiliation": "School of Software, Henan Polytechnic University",
+      "orcid": "0000-0001-6841-9893"
+    }
+  ],
+  "keywords": [
+    "haplotype assembly",
+    "reinforcement learning",
+    "polyploid",
+    "viral quasispecies",
+    "proximal policy optimization"
+  ]
+}
