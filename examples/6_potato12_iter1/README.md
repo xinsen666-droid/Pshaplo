@@ -1,6 +1,6 @@
 # Runnable Example Dataset (`6_potato12_iter1`)
 
-This directory provides a minimal, ready-to-run simulated hexaploid potato short-read test dataset ($K = 6$, 12× coverage, 10 kb locus; 240 reads × 384 heterozygous SNPs) with ground-truth haplotypes for verifying end-to-end execution of Pshaplo (`run_polyploid_rl.py`). This example directory is maintained in the GitHub repository alongside the frozen 26-file Zenodo v1.0.0 software archive (`https://doi.org/10.5281/zenodo.25749112`).
+This directory provides a minimal, ready-to-run simulated hexaploid potato short-read test dataset ($K = 6$, 12× coverage, 10 kb locus; 240 reads × 384 heterozygous SNPs) with ground-truth haplotypes for verifying end-to-end execution of Pshaplo (`run_polyploid_rl.py`). This example directory is maintained in the GitHub repository alongside the Zenodo v1.0.0 software archive (`https://doi.org/10.5281/zenodo.25749112`).
 
 ## Included Files
 - `6_potato12_iter1_SNV_matrix.txt`: Read–SNP matrix (rows: reads; columns: heterozygous SNPs; `0` = uncovered, `1..4` = A/C/G/T).
