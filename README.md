@@ -1,4 +1,4 @@
-# Pshaplo: Consensus-aware deep reinforcement learning for haplotype assembly
+# Pshaplo: consensus-aware reinforcement learning for haplotype assembly
 
 ## About
 Pshaplo is an unsupervised sequential deep reinforcement-learning framework for diploid, polyploid, and viral quasispecies haplotype assembly directly from read–SNP matrices (`*_SNV_matrix.txt`), without requiring labeled training haplotypes or simulated pretraining.
@@ -37,6 +37,7 @@ Pshaplo/
 ├── run_polyploid_rl.py         # Regional assembly for K>=2 in permutation-equivariant shared-scoring mode
 ├── run_real_potato.py          # Real autotetraploid potato assembly (soltub20k_region1..10)
 ├── run_sparsehaplo_rl.py       # Chromosome-scale sparse assembly via overlapping windows & multi-GPU
+├── examples/6_potato12_iter1/  # Minimal runnable hexaploid test dataset (hosted on GitHub; not in v1.0.0 ZIP)
 ├── requirements.txt
 ├── LICENSE
 └── README.md
@@ -173,15 +174,14 @@ All manuscript benchmarks use the following repository defaults (`polyploid_rl/c
 - **Network & optimization**: `embed_dim = 32`, `hidden_dim = 256`, Xavier-uniform weight initialization (with zero linear biases), independent Adam optimizers (`lr = 4e-4`, `max_grad_norm = 1.0`, `value_coef = 0.5`), `ppo_epochs = 4`, `clip_ratio = 0.2`, `gae_lambda = 0.95`, linear policy temperature annealing $\tau: 2.2 \to 0.5$ (with a `1.5×` diploid boost whenever recent 20-epoch mean policy entropy falls below $15\% \log K$), and linear entropy weight annealing $\beta_{\mathrm{H}}: 0.06 \to 0.001$.
 - **Rewards & ILS refinement**: diploid sign-aware graph consistency $\lambda_{\mathrm{G}} = 1.0$; polyploid reward weights $(\lambda_{\mathrm{G}}, \lambda_{\mathrm{C}}, \lambda_{\mathrm{L}}) = (1.0, 1.5, 0.2)$ with ambiguity temperature $T_a = 1.0$, Dirichlet smoothing strength $\alpha = 1$, and automatic $\lambda_{\mathrm{L}} = 0$ for $K > 10$ (outside explicit reward-ablation runs); strictly non-degrading 3-round Iterated Local Search (`local_passes = 2`, `cooldown = 3`, `kick_ratio = 0.08`).
 
-## Public Benchmark Datasets
-All datasets evaluated in the manuscript derive from public sources and standard simulation pipelines:
-- **Real autotetraploid potato (*Solanum tuberosum* RH89-039-16)**: Illumina HiSeq 2000 paired-end reads from NCBI SRA accession `SRR6173308` (ten 20 kb regions on chromosome 5).
-- **Real human GIAB HG002 chromosome 22**: PacBio HiFi sequencing data (4 SMRT Cells, GIAB Ashkenazim Trio) aligned to GRCh38 (`GCA_000001405.15`) and restricted to GIAB v4.2.1 high-confidence intervals (`53,244 × 26,252` read–SNP matrix).
-- **Viral quasispecies benchmarks**: 5-strain HIV, 10-strain HCV, and 15-strain ZIKV SAVAGE benchmark suites (10 instances each), preprocessed with BWA-MEM and GAEseq/CAECseq utilities following NeurHap.
-- **Simulated potato short reads & human long reads**: diploid through hexaploid potato (`ART` MiSeq, $2 \times 250$ bp) and diploid through tetraploid human (`PBSIM2`, ~9 kb PacBio) generated with `Haplogenerator` following the XHap and DeepHapNet benchmarking pipelines.
+## Benchmark Datasets
+- **Public real potato sequencing data (*Solanum tuberosum* chromosome 5 capture-seq)**: Illumina HiSeq 2000 paired-end reads from NCBI SRA accession `SRR6173308` (sample `Progeny_33`, BioSample `SAMN07785219`, BioProject `PRJNA414303`), mapped to ten 20 kb intervals on chromosome 5 of assembly `SolTub_3.0` (`GCA_000226075.1`) and assembled at $K = 4$ following prior tetraploid potato benchmarks.
+- **Public real human GIAB HG002 chromosome 22**: PacBio Sequel HiFi reads (4 SMRT Cells, GIAB Ashkenazim Trio) aligned to GRCh38 (`GCA_000001405.15`) and restricted to GIAB v4.2.1 high-confidence intervals (`53,244 × 26,252` read–SNP matrix).
+- **Simulated potato short reads & human long reads**: diploid through hexaploid potato (`ART` MiSeq, $2 \times 250$ bp, from `SolTub_3.0` chromosome 5) and diploid through tetraploid human (`PBSIM2`, ~9 kb PacBio, from GRCh38) generated with `Haplogenerator` following the XHap benchmarking pipeline. A minimal runnable test dataset is included under `examples/6_potato12_iter1/`.
+- **Archived SAVAGE viral quasispecies benchmarks**: 5-strain HIV, 10-strain HCV, and 15-strain ZIKV inputs (10 instances each, prepared following SAVAGE and NeurHap) used in this study are available from the corresponding author upon reasonable request.
 
 ## Citation
-Sen Peng and Junwei Luo. *Consensus-aware deep reinforcement learning for haplotype assembly with Pshaplo.*
+Sen Peng and Junwei Luo. *Pshaplo: consensus-aware reinforcement learning for haplotype assembly.* (Zenodo v1.0.0: https://doi.org/10.5281/zenodo.25749112)
 
 ## License
 Released under the [MIT License](LICENSE). You may use, modify, and redistribute this code, including for commercial purposes, provided the copyright notice and permission notice are retained.
