@@ -27,11 +27,5 @@ python run_polyploid_rl.py \
 
 To run on CPU instead of GPU, replace `--device cuda:0` with `--device cpu`.
 
-## Output Files and Verified Reference Output
-Running the command above writes reconstructed haplotypes (`*_hap0.txt` .. `*_hap5.txt`), read cluster labels (`*_labels.txt`), per-run metadata (`*_meta.json`), and an aggregated summary (`6_potato12_iter_results.txt`) under `outputs_example/`.
-
-Under the reference environment used in the manuscript (**Python 3.11.13, PyTorch 2.3.0, CUDA 11.8, NVIDIA GeForce RTX 4090**) with `--set_seed --seed 1029` (default PPO + 3-round ILS, matching sheet `Data_Fig5` in `Supplementary_Tables_and_Source_Data.xlsx`):
-- **Final PPO+ILS output (`seed 1029`)**: `MEC = 121`, `VER = 0.0235` (`0.023499`; runtime ~261 s; pre-ILS training `MEC = 129`, `VER = 0.0209`).
-- Across deterministic seeds `1029`, `1030`, and `1031` on this single instance, final PPO+ILS MEC values are `121`, `123`, and `126` (`123.333 ± 2.517`, Supplementary Table S5).
-
-> Note: Exact floating-point reproducibility depends on PyTorch/CUDA version and GPU/CPU backend, so minor numeric differences may occur on other hardware. This single-instance deterministic check is distinct from the unseeded five-dataset, five-run baseline mean reported in Main Text Table 4.
+## Output Files
+Running the command above writes reconstructed haplotypes (`*_hap0.txt` .. `*_hap5.txt`), read cluster labels (`*_labels.txt`), per-run metadata (`*_meta.json`), and an aggregated MEC/VER summary (`6_potato12_iter_results.txt`) under `outputs_example/`.
